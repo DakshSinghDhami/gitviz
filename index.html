@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitViz — GitHub Profile Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- ════════ HERO / SEARCH ════════ -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <div class="logo-icon">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <rect x="4" y="4" width="48" height="48" rx="14" fill="url(#g-logo)" />
+              <path
+                d="M20 38V22l8 10 8-10v16"
+                stroke="#fff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient id="g-logo" x1="4" y1="4" x2="52" y2="52">
+                  <stop stop-color="#10b981" />
+                  <stop offset="1" stop-color="#06b6d4" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1 class="hero-title">Git<span>Viz</span></h1>
+          <p class="hero-subtitle">
+            Visualize any GitHub profile with beautiful charts and insights
+          </p>
+          <form id="search-form" class="search-form">
+            <div class="search-box">
+              <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input
+                type="text"
+                id="username-input"
+                placeholder="Enter GitHub username…"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="submit" id="search-btn">Analyze</button>
+            </div>
+          </form>
+          <div id="error-message" class="error-message hidden"></div>
+          <div class="hero-hint">
+            Try <button class="hint-btn" data-username="torvalds">torvalds</button>,
+            <button class="hint-btn" data-username="octocat">octocat</button>, or
+            <button class="hint-btn" data-username="gaearon">gaearon</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-bg-glow"></div>
+    </section>
+
+    <!-- ════════ LOADING ════════ -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="loader">
+        <div class="spinner-ring"></div>
+        <p>Fetching GitHub data…</p>
+      </div>
+    </div>
+
+    <!-- ════════ DASHBOARD ════════ -->
+    <section id="dashboard" class="dashboard hidden">
+      <div class="container">
+        <!-- Profile Header -->
+        <div id="profile-header" class="profile-header"></div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card" data-stat="repos">
+            <div class="stat-icon stat-icon-repo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+            </div>
+            <span class="stat-value" id="stat-repos">0</span>
+            <span class="stat-label">Repositories</span>
+          </div>
+          <div class="stat-card" data-stat="stars">
+            <div class="stat-icon stat-icon-star">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span class="stat-value" id="stat-stars">0</span>
+            <span class="stat-label">Total Stars</span>
+          </div>
+          <div class="stat-card" data-stat="forks">
+            <div class="stat-icon stat-icon-fork">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><path d="M18 9a3 3 0 100-6 3 3 0 000 6z"/><path d="M6 21a3 3 0 100-6 3 3 0 000 6z"/><path d="M18 9v1a2 2 0 01-2 2H8a2 2 0 00-2 2"/></svg>
+            </div>
+            <span class="stat-value" id="stat-forks">0</span>
+            <span class="stat-label">Total Forks</span>
+          </div>
+          <div class="stat-card" data-stat="followers">
+            <div class="stat-icon stat-icon-followers">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <span class="stat-value" id="stat-followers">0</span>
+            <span class="stat-label">Followers</span>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="chart-card chart-card-heatmap">
+            <div class="chart-header">
+              <h3>Contribution Activity</h3>
+              <span class="chart-badge">Last 20 weeks</span>
+            </div>
+            <div class="chart-body" id="heatmap-container"></div>
+          </div>
+          <div class="chart-card chart-card-donut">
+            <div class="chart-header">
+              <h3>Top Languages</h3>
+              <span class="chart-badge">By repository count</span>
+            </div>
+            <div class="chart-body chart-body-canvas">
+              <canvas id="languages-chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card chart-card-repos">
+            <div class="chart-header">
+              <h3>Most Starred Repos</h3>
+              <span class="chart-badge">Top 10</span>
+            </div>
+            <div class="chart-body chart-body-canvas">
+              <canvas id="repos-chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card chart-card-activity">
+            <div class="chart-header">
+              <h3>Recent Activity</h3>
+              <span class="chart-badge">Last 30 days</span>
+            </div>
+            <div class="chart-body chart-body-canvas">
+              <canvas id="activity-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ FOOTER ════════ -->
+    <footer class="footer">
+      <div class="container">
+        <p>GitViz · Built with Vite + TypeScript · GitHub API</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
